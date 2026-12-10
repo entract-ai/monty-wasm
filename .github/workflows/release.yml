@@ -1,0 +1,17 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal --target wasm32-wasip1 && rustup default stable
+      - run: ./build.sh
+      - run: sha256sum dist/monty.wasm.gz | tee dist/monty.wasm.gz.sha256
+      - run: gh release create "$GITHUB_REF_NAME" dist/monty.wasm.gz dist/monty.wasm.gz.sha256 --notes "Built from Monty $(grep -o 'v[0-9.]*' build.sh | head -1)."
+        env:
+          GH_TOKEN: ${{ github.token }}

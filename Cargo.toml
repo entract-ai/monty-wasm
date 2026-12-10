@@ -1,0 +1,17 @@
+[package]
+name = "monty-core-wasm"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+# Built as a member of the upstream Monty workspace at a pinned tag so it uses
+# upstream's Cargo.lock. See build.sh.
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+monty-alloc = { workspace = true }
+monty-proto = { workspace = true, features = ["worker"] }
+monty-types = { workspace = true, features = ["tzdb-bundled"] }
+monty-type-checking = { workspace = true }
