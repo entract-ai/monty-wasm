@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds dist/monty.wasm.gz from an upstream Monty release tag plus this shim crate.
-# Needs rustc 1.97+ with the wasm32-wasip1 target.
+# Needs rustc 1.98+ with the wasm32-wasip1 target.
 set -euo pipefail
 TAG="${MONTY_TAG:-v1.7.0}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
