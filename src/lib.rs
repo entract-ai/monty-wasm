@@ -9,6 +9,12 @@ use std::{cell::RefCell, collections::hash_map::RandomState, time::Instant};
 use monty_proto::worker::{HandleOutcome, Worker, dispatch_frame};
 use monty_types::memory_limit_with_headroom;
 
+/// The hard limit as a multiple of the interpreter's limit. A dump is charged
+/// to the hard limit only and was measured at 5 to 6.5 times the session's
+/// size, so a smaller multiple aborts the worker on a session the interpreter
+/// allowed.
+const DUMP_MEMORY_FACTOR: usize = 7;
+
 #[global_allocator]
 static ALLOC: monty_alloc::LimitedAllocator = monty_alloc::LimitedAllocator;
 
@@ -49,7 +55,8 @@ pub unsafe extern "C" fn monty_dispatch(ptr: *mut u8, len: u32) -> u64 {
     let (events, outcome) = WORKER.with_borrow_mut(|worker| {
         let result = dispatch_frame(worker, &request);
         let budget = worker.session_budget();
-        let _ = monty_alloc::set_hard_limit(memory_limit_with_headroom(budget.max_memory, budget.type_check));
+        let with_dump = budget.max_memory.map(|bytes| bytes.saturating_mul(DUMP_MEMORY_FACTOR));
+        let _ = monty_alloc::set_hard_limit(memory_limit_with_headroom(with_dump, budget.type_check));
         result
     });
     drop(request);
